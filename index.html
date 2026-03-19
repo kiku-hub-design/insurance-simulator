@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>後期高齢者医療保険料シミュレーター</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1100px;
+            width: 100%;
+            padding: 40px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #718096;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        /* ─── モード選択 ─── */
+        .mode-selector {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 2px solid #e2e8f0;
+        }
+        .mode-selector > label {
+            display: block;
+            margin-bottom: 12px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+        .radio-group { display: flex; gap: 20px; }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            color: #2d3748;
+        }
+        .radio-group input[type="radio"] { margin-right: 8px; cursor: pointer; }
+
+        /* ─── セクション共通 ─── */
+        .input-section {
+            background: #f7fafc;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #e2e8f0;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .input-group { margin-bottom: 16px; }
+        .input-group:last-child { margin-bottom: 0; }
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #2d3748;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 11px 12px;
+            border: 2px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        .unit { color: #718096; font-size: 12px; margin-top: 3px; }
+
+        /* ─── 夫婦レイアウト ─── */
+        .couple-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .person-panel {
+            background: #fff;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .person-header {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        /* ─── 売却プラン ─── */
+        .fund-plan-section {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #e2e8f0;
+        }
+        .fund-plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .fund-plan-title { font-size: 15px; font-weight: 700; color: #2d3748; }
+        .fund-count-badge {
+            font-size: 12px;
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* 銘柄カード */
+        .fund-card {
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 12px;
+            position: relative;
+        }
+        .fund-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .fund-card-num {
+            font-size: 13px;
+            font-weight: 700;
+            color: #667eea;
+            background: #ebf4ff;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+        .fund-delete-btn {
+            background: none;
+            border: 1.5px solid #fc8181;
+            color: #fc8181;
+            border-radius: 6px;
+            padding: 3px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: auto;
+            margin: 0;
+        }
+        .fund-delete-btn:hover {
+            background: #fc8181;
+            color: white;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 3列入力グリッド */
+        .fund-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .fund-inputs .input-group { margin-bottom: 0; }
+        .fund-inputs label { font-size: 12px; }
+        .fund-inputs input[type="number"] { font-size: 14px; padding: 9px 10px; }
+
+        /* 計算結果バー */
+        .fund-result-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: #f0f4ff;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .fund-result-item { text-align: center; }
+        .fund-result-label { font-size: 11px; color: #718096; margin-bottom: 3px; }
+        .fund-result-value { font-size: 14px; font-weight: 700; color: #2d3748; }
+        .fund-result-value.positive { color: #38a169; }
+        .fund-result-value.negative { color: #e53e3e; }
+        .fund-result-value.tax      { color: #dd6b20; }
+        .fund-result-value.takehome { color: #3182ce; }
+
+        /* 損益通算バナー */
+        .netting-banner {
+            margin-top: 10px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .netting-banner.profit {
+            background: #c6f6d5;
+            color: #276749;
+            border: 1.5px solid #9ae6b4;
+        }
+        .netting-banner.loss {
+            background: #fed7d7;
+            color: #9b2c2c;
+            border: 1.5px solid #fc8181;
+        }
+        .netting-banner.zero {
+            background: #e2e8f0;
+            color: #4a5568;
+            border: 1.5px solid #cbd5e0;
+        }
+
+        /* 売却益合計サマリー */
+        .fund-summary {
+            background: #ebf4ff;
+            border: 1.5px solid #bee3f8;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .fund-summary-item { text-align: center; }
+        .fund-summary-label { font-size: 12px; color: #4a5568; margin-bottom: 2px; }
+        .fund-summary-value { font-size: 15px; font-weight: 700; }
+
+        /* 追加ボタン */
+        .add-fund-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 11px;
+            background: #fff;
+            color: #667eea;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .add-fund-btn:hover { background: #ebf4ff; transform: none; box-shadow: none; }
+        .add-fund-btn:disabled {
+            color: #a0aec0;
+            border-color: #cbd5e0;
+            cursor: not-allowed;
+            background: #f7fafc;
+        }
+
+        /* ─── 計算ボタン ─── */
+        .calc-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        .calc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102,126,234,0.4);
+        }
+
+        /* ─── 結果エリア ─── */
+        .result {
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            border-radius: 16px;
+            color: white;
+            display: none;
+        }
+        .result.show { display: block; animation: slideIn 0.5s ease; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .result h2 { margin-bottom: 24px; font-size: 22px; text-align: center; }
+
+        /* 比較テーブル共通 */
+        .compare-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .compare-table th {
+            padding: 12px 16px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .compare-table td {
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .compare-table td:first-child {
+            font-weight: 600;
+            opacity: 0.85;
+            font-size: 13px;
+        }
+        .compare-table td:not(:first-child) { text-align: right; }
+        .compare-table tr:last-child td { border-bottom: none; }
+
+        /* 列ヘッダー色 */
+        .th-label { background: rgba(255,255,255,0.1); }
+        .th-noinvest { background: rgba(99,179,237,0.4); }   /* 青系 */
+        .th-invest   { background: rgba(154,230,180,0.35); } /* 緑系 */
+
+        /* 行の背景交互 */
+        .compare-table tbody tr:nth-child(even) td { background: rgba(255,255,255,0.04); }
+
+        /* 保険料行ハイライト */
+        .row-premium td { background: rgba(255,255,255,0.12) !important; font-weight: 700; }
+
+        /* 差分バッジ */
+        .diff-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .diff-badge.up   { background: rgba(252,129,129,0.35); color: #fed7d7; }
+        .diff-badge.down { background: rgba(154,230,180,0.35); color: #c6f6d5; }
+        .diff-badge.same { background: rgba(255,255,255,0.15); color: #e2e8f0; }
+
+        /* 合計ブロック */
+        .total-compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .total-box {
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .total-box.noinvest { background: rgba(99,179,237,0.3); }
+        .total-box.invest   { background: rgba(154,230,180,0.25); }
+        .total-box.diff     { background: rgba(252,129,129,0.25); }
+        .total-box .t-label { font-size: 12px; opacity: 0.85; margin-bottom: 6px; }
+        .total-box .t-value { font-size: 24px; font-weight: 700; }
+        .total-box .t-sub   { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+
+        /* 夫婦：人別セクション見出し */
+        .person-result-title {
+            font-size: 15px;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            margin-top: 20px;
+            background: rgba(255,255,255,0.15);
+        }
+        .person-result-title:first-of-type { margin-top: 0; }
+
+        /* 世帯合計ブロック */
+        .world-total-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        /* ─── 注意事項 ─── */
+        .note {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+            color: #856404;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* ─── レスポンシブ ─── */
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            h1 { font-size: 22px; }
+            .couple-layout { grid-template-columns: 1fr; }
+            .fund-inputs { grid-template-columns: 1fr; }
+            .total-compare-grid { grid-template-columns: 1fr; }
+            .world-total-grid { grid-template-columns: 1fr; }
+            .fund-summary { justify-content: center; }
+            .compare-table { font-size: 12px; }
+            .compare-table th, .compare-table td { padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>後期高齢者医療保険料シミュレーター</h1>
+    <p class="subtitle">令和6・7年度 全国平均値を使用</p>
+
+    <!-- モード選択 -->
+    <div class="mode-selector">
+        <label>世帯構成を選択してください</label>
+        <div class="radio-group">
+            <label>
+                <input type="radio" name="mode" value="single" checked onchange="onModeChange()">
+                単身
+            </label>
+            <label>
+                <input type="radio" name="mode" value="couple" onchange="onModeChange()">
+                夫婦（両者とも後期高齢者）
+            </label>
+        </div>
+    </div>
+
+    <!-- ══════════ 単身モード ══════════ -->
+    <div id="section-single">
+        <div class="input-section">
+            <div class="section-title">📋 年金収入</div>
+            <div class="input-group">
+                <label for="pension-s">年金収入（年額）</label>
+                <input type="number" id="pension-s" placeholder="例：1500000" value="1500000">
+                <div class="unit">※単位：円</div>
+            </div>
+        </div>
+        <div class="fund-plan-section">
+            <div class="fund-plan-header">
+                <span class="fund-plan-title">📈 投資信託 売却プラン</span>
+                <span class="fund-count-badge" id="badge-s">3 / 6 本</span>
+            </div>
+            <div id="fund-list-s"></div>
+            <div class="netting-banner zero" id="netting-s" style="display:none;"></div>
+            <button class="add-fund-btn" id="add-btn-s" onclick="addFund('s')">＋ 銘柄を追加する（3 / 6 本）</button>
+            <div class="fund-summary" id="summary-s" style="display:none;">
+                <div class="fund-summary-item">
+                    <div class="fund-summary-label">売却金額合計</div>
+                    <div class="fund-summary-value" id="sum-sell-s" style="color:#3182ce;">－</div>
+                </div>
+                <div class="fund-summary-item">
+                    <div class="fund-summary-label">損益通算後 売却益</div>
+                    <div class="fund-summary-value" id="sum-gain-s" style="color:#38a169;">－</div>
+                </div>
+                <div class="fund-summary-item">
+                    <div class="fund-summary-label">税金合計（20.315%）</div>
+                    <div class="fund-summary-value" id="sum-tax-s" style="color:#dd6b20;">－</div>
+                </div>
+                <div class="fund-summary-item">
+                    <div class="fund-summary-label">手取り合計</div>
+                    <div class="fund-summary-value" id="sum-take-s" style="color:#3182ce;">－</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════ 夫婦モード ══════════ -->
+    <div id="section-couple" style="display:none;">
+        <div class="couple-layout">
+            <!-- 本人 -->
+            <div class="person-panel">
+                <div class="person-header">👤 本人</div>
+                <div class="input-section" style="margin-bottom:16px;">
+                    <div class="input-group" style="margin-bottom:0;">
+                        <label for="pension-me">年金収入（年額）</label>
+                        <input type="number" id="pension-me" placeholder="例：1500000" value="1500000">
+                        <div class="unit">※単位：円</div>
+                    </div>
+                </div>
+                <div class="fund-plan-section" style="margin-bottom:0;">
+                    <div class="fund-plan-header">
+                        <span class="fund-plan-title">📈 売却プラン</span>
+                        <span class="fund-count-badge" id="badge-me">3 / 6 本</span>
+                    </div>
+                    <div id="fund-list-me"></div>
+                    <div class="netting-banner zero" id="netting-me" style="display:none;"></div>
+                    <button class="add-fund-btn" id="add-btn-me" onclick="addFund('me')">＋ 銘柄を追加する（3 / 6 本）</button>
+                    <div class="fund-summary" id="summary-me" style="display:none;">
+                        <div class="fund-summary-item">
+                            <div class="fund-summary-label">売却金額合計</div>
+                            <div class="fund-summary-value" id="sum-sell-me" style="color:#3182ce;">－</div>
+                        </div>
+                        <div class="fund-summary-item">
+                            <div class="fund-summary-label">損益通算後 売却益</div>
+                            <div class="fund-summary-value" id="sum-gain-me" style="color:#38a169;">－</div>
+                        </div>
+                        <div class="fund-summary-item">
+                            <div class="fund-summary-label">税金合計</div>
+                            <div class="fund-summary-value" id="sum-tax-me" style="color:#dd6b20;">－</div>
+                        </div>
+                        <div class="fund-summary-item">
+                            <div class="fund-summary-label">手取り合計</div>
+                            <div class="fund-summary-value" id="sum-take-me" style="color:#3182ce;">－</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 配偶者 -->
+            <div class="person-panel">
+                <div class="person-header">👤 配偶者</div>
+                <div class="input-section" style="margin-bottom:16px;">
+                    <div class="input-group" style="margin-bottom:0;">
+                        <label for="pension-sp">年金収入（年額）</label>
+                        <input type="number" id="pension-sp" placeholder="例：1000000" value="1000000">
+                        <div class="unit">※単位：円</div>
+                    </div>
+                </div>
+                <div class="fund-plan-section" style="margin-bottom:0;">
+                    <div class="fund-plan-header">
+                        <span class="fund-plan-title">📈 売却プラン</span>
+                        <span class="fund-count-badge" id="badge-sp">3 / 6 本</span>
+                    </div>
+                    <div id="fund-list-sp"></div>
+                    <div class="netting-banner zero" id="netting-sp" style="display:none;"></div>
+                    <button class="add-fund-btn" id="add-btn-sp" onclick="addFund('sp')">＋ 銘柄を追加する（3 / 6 本）</button>
+                    <div class="fund-summary" id="summary-sp" style="display:none;">
+                        <div class="fund-summary-item">
+                            <div class="fund-summary-label">売却金額合計</div>
+                            <div class="fund-summary-value" id="sum-sell-sp" style="color:#3182ce;">－</div>
+                        </div>
+                        <div class="fund-summary-item">
+                            <div class="fund-summary-label">損益通算後 売却益</div>
+                            <div class="fund-summary-value" id="sum-gain-sp" style="color:#38a169;">－</div>
+                        </div>
+                        <div class="fund-summary-item">
+                            <div class="fund-summary-label">税金合計</div>
+                            <div class="fund-summary-value" id="sum-tax-sp" style="color:#dd6b20;">－</div>
+                        </div>
+                        <div class="fund-summary-item">
+                            <div class="fund-summary-label">手取り合計</div>
+                            <div class="fund-summary-value" id="sum-take-sp" style="color:#3182ce;">－</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">保険料を計算する</button>
+
+    <!-- ══════════ 結果エリア ══════════ -->
+    <div id="result" class="result">
+        <h2>📊 シミュレーション結果</h2>
+
+        <!-- 単身結果 -->
+        <div id="result-single">
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th class="th-label">項目</th>
+                        <th class="th-noinvest">💼 投資信託<br>売却なし</th>
+                        <th class="th-invest">📈 投資信託<br>売却あり</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>年金所得</td>
+                        <td id="rs-pensionIncome-no">－</td>
+                        <td id="rs-pensionIncome-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>投資信託売却益（損益通算後）</td>
+                        <td>0円</td>
+                        <td id="rs-gain-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>投資信託の税金（20.315%）</td>
+                        <td>0円</td>
+                        <td id="rs-tax-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>軽減判定用所得</td>
+                        <td id="rs-redIncome-no">－</td>
+                        <td id="rs-redIncome-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>均等割軽減区分</td>
+                        <td id="rs-label-no">－</td>
+                        <td id="rs-label-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>均等割（軽減後）</td>
+                        <td id="rs-uniform-no">－</td>
+                        <td id="rs-uniform-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>所得割</td>
+                        <td id="rs-income-no">－</td>
+                        <td id="rs-income-yes">－</td>
+                    </tr>
+                    <tr class="row-premium">
+                        <td>🏷️ 年間保険料</td>
+                        <td id="rs-premium-no">－</td>
+                        <td id="rs-premium-yes">－</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="total-compare-grid">
+                <div class="total-box noinvest">
+                    <div class="t-label">💼 売却なし 年間保険料</div>
+                    <div class="t-value" id="rs-total-no">－</div>
+                </div>
+                <div class="total-box invest">
+                    <div class="t-label">📈 売却あり 年間保険料</div>
+                    <div class="t-value" id="rs-total-yes">－</div>
+                </div>
+                <div class="total-box diff">
+                    <div class="t-label">⚠️ 保険料の増加額</div>
+                    <div class="t-value" id="rs-diff">－</div>
+                    <div class="t-sub" id="rs-diff-sub">－</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 夫婦結果 -->
+        <div id="result-couple" style="display:none;">
+            <!-- 本人 -->
+            <div class="person-result-title">👤 本人</div>
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th class="th-label">項目</th>
+                        <th class="th-noinvest">💼 売却なし</th>
+                        <th class="th-invest">📈 売却あり</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>年金所得</td>
+                        <td id="rc-pensionIncome-me-no">－</td>
+                        <td id="rc-pensionIncome-me-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>投資信託売却益（損益通算後）</td>
+                        <td>0円</td>
+                        <td id="rc-gain-me-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>投資信託の税金</td>
+                        <td>0円</td>
+                        <td id="rc-tax-me-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>軽減判定用所得（個人）</td>
+                        <td id="rc-redIncome-me-no">－</td>
+                        <td id="rc-redIncome-me-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>均等割軽減区分</td>
+                        <td id="rc-label-me-no">－</td>
+                        <td id="rc-label-me-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>均等割（軽減後）</td>
+                        <td id="rc-uniform-me-no">－</td>
+                        <td id="rc-uniform-me-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>所得割</td>
+                        <td id="rc-income-me-no">－</td>
+                        <td id="rc-income-me-yes">－</td>
+                    </tr>
+                    <tr class="row-premium">
+                        <td>🏷️ 年間保険料（本人）</td>
+                        <td id="rc-premium-me-no">－</td>
+                        <td id="rc-premium-me-yes">－</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- 配偶者 -->
+            <div class="person-result-title">👤 配偶者</div>
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th class="th-label">項目</th>
+                        <th class="th-noinvest">💼 売却なし</th>
+                        <th class="th-invest">📈 売却あり</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>年金所得</td>
+                        <td id="rc-pensionIncome-sp-no">－</td>
+                        <td id="rc-pensionIncome-sp-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>投資信託売却益（損益通算後）</td>
+                        <td>0円</td>
+                        <td id="rc-gain-sp-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>投資信託の税金</td>
+                        <td>0円</td>
+                        <td id="rc-tax-sp-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>軽減判定用所得（個人）</td>
+                        <td id="rc-redIncome-sp-no">－</td>
+                        <td id="rc-redIncome-sp-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>均等割軽減区分</td>
+                        <td id="rc-label-sp-no">－</td>
+                        <td id="rc-label-sp-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>均等割（軽減後）</td>
+                        <td id="rc-uniform-sp-no">－</td>
+                        <td id="rc-uniform-sp-yes">－</td>
+                    </tr>
+                    <tr>
+                        <td>所得割</td>
+                        <td id="rc-income-sp-no">－</td>
+                        <td id="rc-income-sp-yes">－</td>
+                    </tr>
+                    <tr class="row-premium">
+                        <td>🏷️ 年間保険料（配偶者）</td>
+                        <td id="rc-premium-sp-no">－</td>
+                        <td id="rc-premium-sp-yes">－</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- 世帯合計 -->
+            <div class="person-result-title">🏠 世帯合計</div>
+            <div class="world-total-grid">
+                <div class="total-box noinvest">
+                    <div class="t-label">💼 売却なし 世帯保険料</div>
+                    <div class="t-value" id="rc-world-no">－</div>
+                    <div class="t-sub" id="rc-world-label-no">－</div>
+                </div>
+                <div class="total-box invest">
+                    <div class="t-label">📈 売却あり 世帯保険料</div>
+                    <div class="t-value" id="rc-world-yes">－</div>
+                    <div class="t-sub" id="rc-world-label-yes">－</div>
+                </div>
+                <div class="total-box diff">
+                    <div class="t-label">⚠️ 世帯保険料の増加額</div>
+                    <div class="t-value" id="rc-world-diff">－</div>
+                    <div class="t-sub" id="rc-world-diff-sub">－</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="note">
+        <strong>📌 注意事項</strong><br>
+        • この計算は令和6・7年度の全国平均値（均等割：50,389円、所得割率：10.21%）を使用しています<br>
+        • 実際の保険料は、お住まいの都道府県後期高齢者医療広域連合により異なります<br>
+        • 賦課限度額は80万円（令和6・7年度）を使用しています<br>
+        • 投資信託の税率は申告分離課税の20.315%（所得税15.315% ＋ 住民税5%）を使用しています<br>
+        • <strong>損益通算：</strong>複数銘柄の売却益・損失を合算し、合計がプラスの場合のみ課税されます<br>
+        • 特定口座（源泉徴収あり）で確定申告しない場合、売却益は保険料計算に反映されません<br>
+        • 夫婦モードは両者が後期高齢者医療保険の被保険者である場合を想定しています
+    </div>
+</div>
+
+<script>
+    // ══════════════════════════════════════════════
+    //  定数
+    // ══════════════════════════════════════════════
+    const UNIFORM_BASE    = 50389;
+    const INCOME_RATE     = 0.1021;
+    const BASIC_DEDUCTION = 430000;
+    const LIMIT           = 800000;
+    const TAX_RATE        = 0.20315;
+    const MAX_FUNDS       = 6;
+    const INIT_FUNDS      = 3;
+
+    const fundCounters = { s: 0, me: 0, sp: 0 };
+
+    // ══════════════════════════════════════════════
+    //  初期化
+    // ══════════════════════════════════════════════
+    window.addEventListener('DOMContentLoaded', () => {
+        ['s', 'me', 'sp'].forEach(p => {
+            for (let i = 0; i < INIT_FUNDS; i++) addFund(p);
+        });
+    });
+
+    // ──────────────────────────────────────────────
+    //  モード切替
+    // ──────────────────────────────────────────────
+    function onModeChange() {
+        const mode = document.querySelector('input[name="mode"]:checked').value;
+        document.getElementById('section-single').style.display = mode === 'single' ? 'block' : 'none';
+        document.getElementById('section-couple').style.display = mode === 'couple' ? 'block' : 'none';
+        document.getElementById('result').classList.remove('show');
+    }
+
+    // ──────────────────────────────────────────────
+    //  銘柄カード追加
+    // ──────────────────────────────────────────────
+    function addFund(person) {
+        const list = document.getElementById('fund-list-' + person);
+        const currentCount = list.querySelectorAll('.fund-card').length;
+        if (currentCount >= MAX_FUNDS) return;
+
+        fundCounters[person]++;
+        const id  = person + '-' + fundCounters[person];
+        const num = currentCount + 1;
+
+        const card = document.createElement('div');
+        card.className = 'fund-card';
+        card.id = 'card-' + id;
+        card.innerHTML = `
+            <div class="fund-card-header">
+                <span class="fund-card-num">銘柄 ${num}</span>
+                <button class="fund-delete-btn" onclick="deleteFund('${person}','${id}')">✕ 削除</button>
+            </div>
+            <div class="fund-inputs">
+                <div class="input-group">
+                    <label>取得単価（円）</label>
+                    <input type="number" id="cost-${id}" placeholder="例：10000"
+                           oninput="onFundInput('${person}')" min="1">
+                </div>
+                <div class="input-group">
+                    <label>現在値（円）</label>
+                    <input type="number" id="price-${id}" placeholder="例：15000"
+                           oninput="onFundInput('${person}')" min="1">
+                </div>
+                <div class="input-group">
+                    <label>売却金額（円）</label>
+                    <input type="number" id="sell-${id}" placeholder="例：500000"
+                           oninput="onFundInput('${person}')" min="0">
+                </div>
+            </div>
+            <div class="fund-result-bar" id="result-bar-${id}">
+                <div class="fund-result-item">
+                    <div class="fund-result-label">個別売却益</div>
+                    <div class="fund-result-value" id="gain-${id}">－</div>
+                </div>
+                <div class="fund-result-item">
+                    <div class="fund-result-label">税金参考値 ※</div>
+                    <div class="fund-result-value tax" id="tax-${id}">－</div>
+                </div>
+                <div class="fund-result-item">
+                    <div class="fund-result-label">手取り参考値 ※</div>
+                    <div class="fund-result-value takehome" id="take-${id}">－</div>
+                </div>
+            </div>
+        `;
+        list.appendChild(card);
+        updateBadgeAndBtn(person);
+        updateSummary(person);
+    }
+
+    // ──────────────────────────────────────────────
+    //  銘柄カード削除
+    // ──────────────────────────────────────────────
+    function deleteFund(person, id) {
+        const card = document.getElementById('card-' + id);
+        if (card) card.remove();
+        renumberCards(person);
+        updateBadgeAndBtn(person);
+        updateSummary(person);
+    }
+
+    function renumberCards(person) {
+        document.querySelectorAll('#fund-list-' + person + ' .fund-card').forEach((card, i) => {
+            const el = card.querySelector('.fund-card-num');
+            if (el) el.textContent = '銘柄 ' + (i + 1);
+        });
+    }
+
+    function updateBadgeAndBtn(person) {
+        const count = document.querySelectorAll('#fund-list-' + person + ' .fund-card').length;
+        document.getElementById('badge-' + person).textContent = count + ' / ' + MAX_FUNDS + ' 本';
+        const btn = document.getElementById('add-btn-' + person);
+        if (count >= MAX_FUNDS) {
+            btn.disabled = true;
+            btn.textContent = '（最大 ' + MAX_FUNDS + ' 本まで）';
+        } else {
+            btn.disabled = false;
+            btn.textContent = '＋ 銘柄を追加する（' + count + ' / ' + MAX_FUNDS + ' 本）';
+        }
+    }
+
+    // ──────────────────────────────────────────────
+    //  入力変更時：個別表示 → 損益通算サマリー更新
+    // ──────────────────────────────────────────────
+    function onFundInput(person) {
+        // 全銘柄の個別売却益を計算して表示
+        const cards = document.querySelectorAll('#fund-list-' + person + ' .fund-card');
+        let totalRawGain = 0;
+        let totalSell    = 0;
+        let hasAnyData   = false;
+
+        cards.forEach(card => {
+            const idAttr = card.id.replace('card-', '');
+            const cost  = parseFloat(document.getElementById('cost-'  + idAttr)?.value) || 0;
+            const price = parseFloat(document.getElementById('price-' + idAttr)?.value) || 0;
+            const sell  = parseFloat(document.getElementById('sell-'  + idAttr)?.value) || 0;
+
+            const gainEl = document.getElementById('gain-' + idAttr);
+            const taxEl  = document.getElementById('tax-'  + idAttr);
+            const takeEl = document.getElementById('take-' + idAttr);
+
+            if (cost > 0 && price > 0 && sell > 0) {
+                // 個別売却益（損益通算前）
+                const gain = sell * (price - cost) / price;
+                gainEl.textContent = (gain >= 0 ? '+' : '') + Math.round(gain).toLocaleString() + '円';
+                gainEl.className   = 'fund-result-value ' + (gain >= 0 ? 'positive' : 'negative');
+                // 個別の税金・手取りは参考値（損益通算前）
+                const taxRef  = gain > 0 ? Math.round(gain * TAX_RATE) : 0;
+                const takeRef = Math.round(sell - taxRef);
+                taxEl.textContent  = taxRef.toLocaleString() + '円';
+                takeEl.textContent = takeRef.toLocaleString() + '円';
+                totalRawGain += gain;
+                totalSell    += sell;
+                hasAnyData = true;
+            } else {
+                gainEl.textContent = '－';
+                gainEl.className   = 'fund-result-value positive';
+                taxEl.textContent  = '－';
+                takeEl.textContent = '－';
+            }
+        });
+
+        // 損益通算後の税金
+        const netGain   = totalRawGain;          // 合計（プラス・マイナス含む）
+        const taxAfter  = netGain > 0 ? Math.round(netGain * TAX_RATE) : 0;
+        const takeAfter = Math.round(totalSell - taxAfter);
+
+        // 損益通算バナー
+        const banner = document.getElementById('netting-' + person);
+        if (hasAnyData) {
+            banner.style.display = 'block';
+            if (netGain > 0) {
+                banner.className = 'netting-banner profit';
+                banner.textContent = '✅ 損益通算後の売却益：+' + Math.round(netGain).toLocaleString() + '円（課税対象）';
+            } else if (netGain < 0) {
+                banner.className = 'netting-banner loss';
+                banner.textContent = '🔵 損益通算後の売却益：' + Math.round(netGain).toLocaleString() + '円（損失のため非課税・保険料にも影響なし）';
+            } else {
+                banner.className = 'netting-banner zero';
+                banner.textContent = '➖ 損益通算後の売却益：0円（課税なし）';
+            }
+        } else {
+            banner.style.display = 'none';
+        }
+
+        // サマリー更新
+        const summaryEl = document.getElementById('summary-' + person);
+        if (hasAnyData) {
+            summaryEl.style.display = 'flex';
+            document.getElementById('sum-sell-' + person).textContent =
+                Math.round(totalSell).toLocaleString() + '円';
+            document.getElementById('sum-gain-' + person).textContent =
+                (netGain >= 0 ? '+' : '') + Math.round(netGain).toLocaleString() + '円';
+            document.getElementById('sum-tax-' + person).textContent =
+                taxAfter.toLocaleString() + '円';
+            document.getElementById('sum-take-' + person).textContent =
+                takeAfter.toLocaleString() + '円';
+        } else {
+            summaryEl.style.display = 'none';
+        }
+    }
+
+    // ──────────────────────────────────────────────
+    //  損益通算後の売却益を取得（保険料計算用）
+    //  ※合計がマイナスの場合は0として扱う
+    // ──────────────────────────────────────────────
+    function getNetGain(person) {
+        const cards = document.querySelectorAll('#fund-list-' + person + ' .fund-card');
+        let total = 0;
+        cards.forEach(card => {
+            const id    = card.id.replace('card-', '');
+            const cost  = parseFloat(document.getElementById('cost-'  + id)?.value) || 0;
+            const price = parseFloat(document.getElementById('price-' + id)?.value) || 0;
+            const sell  = parseFloat(document.getElementById('sell-'  + id)?.value) || 0;
+            if (cost > 0 && price > 0 && sell > 0) {
+                total += sell * (price - cost) / price;
+            }
+        });
+        // 損益通算：合計がマイナスなら保険料計算上は0
+        return Math.max(Math.round(total), 0);
+    }
+
+    function getNetTax(person) {
+        const gain = getNetGain(person);
+        return Math.round(gain * TAX_RATE);
+    }
+
+    // ══════════════════════════════════════════════
+    //  保険料計算ロジック
+    // ══════════════════════════════════════════════
+    function calcPensionIncome(rev) {
+        if (rev <= 1100000) return 0;
+        if (rev <= 3300000) return rev - 1100000;
+        if (rev <= 4100000) return Math.round(rev * 0.75 - 275000);
+        if (rev <= 7700000) return Math.round(rev * 0.85 - 685000);
+        return Math.round(rev * 0.95 - 1455000);
+    }
+
+    function calcReductionIncome(pensionIncome, investGain) {
+        return Math.max(pensionIncome - 150000, 0) + Math.max(investGain, 0);
+    }
+
+    function calcReductionRate(totalRedIncome, memberCount) {
+        const t7 = 430000 + 100000 * (memberCount - 1);
+        const t5 = 430000 + 285000 * memberCount;
+        const t2 = 430000 + 515000 * memberCount;
+        if (totalRedIncome <= t7) return { rate: 0.3, label: '7割軽減' };
+        if (totalRedIncome <= t5) return { rate: 0.5, label: '5割軽減' };
+        if (totalRedIncome <= t2) return { rate: 0.8, label: '2割軽減' };
+        return { rate: 1.0, label: '軽減なし' };
+    }
+
+    function calcIncomeCharge(pensionIncome, investGain) {
+        const taxable = Math.max(pensionIncome + investGain - BASIC_DEDUCTION, 0);
+        return Math.round(taxable * INCOME_RATE);
+    }
+
+    // 1人分の保険料をまとめて計算
+    function calcPremium(pensionIncome, investGain, reductionRate) {
+        const uniform = Math.round(UNIFORM_BASE * reductionRate);
+        const income  = calcIncomeCharge(pensionIncome, investGain);
+        const total   = Math.min(uniform + income, LIMIT);
+        return { uniform, income, total };
+    }
+
+    function yen(n) { return n.toLocaleString() + '円'; }
+
+    // ──────────────────────────────────────────────
+    //  メイン計算
+    // ──────────────────────────────────────────────
+    function calculate() {
+        const mode = document.querySelector('input[name="mode"]:checked').value;
+        mode === 'single' ? calculateSingle() : calculateCouple();
+        document.getElementById('result').classList.add('show');
+        document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ──────────────────────────────────────────────
+    //  単身計算
+    // ──────────────────────────────────────────────
+    function calculateSingle() {
+        const pensionRev  = parseInt(document.getElementById('pension-s').value) || 0;
+        const netGain     = getNetGain('s');
+        const netTax      = getNetTax('s');
+        const pensionIncome = calcPensionIncome(pensionRev);
+
+        // ── 売却なし ──
+        const redNo   = calcReductionIncome(pensionIncome, 0);
+        const rateNo  = calcReductionRate(redNo, 1);
+        const premNo  = calcPremium(pensionIncome, 0, rateNo.rate);
+
+        // ── 売却あり ──
+        const redYes  = calcReductionIncome(pensionIncome, netGain);
+        const rateYes = calcReductionRate(redYes, 1);
+        const premYes = calcPremium(pensionIncome, netGain, rateYes.rate);
+
+        const diff = premYes.total - premNo.total;
+
+        // DOM更新
+        const set = (id, val) => { document.getElementById(id).textContent = val; };
+        set('rs-pensionIncome-no',  yen(pensionIncome));
+        set('rs-pensionIncome-yes', yen(pensionIncome));
+        set('rs-gain-yes',          yen(netGain));
+        set('rs-tax-yes',           yen(netTax));
+        set('rs-redIncome-no',      yen(redNo));
+        set('rs-redIncome-yes',     yen(redYes));
+        set('rs-label-no',          rateNo.label);
+        set('rs-label-yes',         rateYes.label);
+        set('rs-uniform-no',        yen(premNo.uniform));
+        set('rs-uniform-yes',       yen(premYes.uniform));
+        set('rs-income-no',         yen(premNo.income));
+        set('rs-income-yes',        yen(premYes.income));
+        set('rs-premium-no',        yen(premNo.total));
+        set('rs-premium-yes',       yen(premYes.total));
+        set('rs-total-no',          yen(premNo.total));
+        set('rs-total-yes',         yen(premYes.total));
+
+        const diffEl    = document.getElementById('rs-diff');
+        const diffSubEl = document.getElementById('rs-diff-sub');
+        if (diff > 0) {
+            diffEl.textContent    = '+' + yen(diff);
+            diffSubEl.textContent = '売却により保険料が増加します';
+        } else if (diff < 0) {
+            diffEl.textContent    = yen(diff);
+            diffSubEl.textContent = '売却しても保険料は減少します';
+        } else {
+            diffEl.textContent    = '変化なし';
+            diffSubEl.textContent = '売却しても保険料は変わりません';
+        }
+
+        document.getElementById('result-single').style.display = 'block';
+        document.getElementById('result-couple').style.display = 'none';
+    }
+
+    // ──────────────────────────────────────────────
+    //  夫婦計算
+    // ──────────────────────────────────────────────
+    function calculateCouple() {
+        const pensionRevMe = parseInt(document.getElementById('pension-me').value) || 0;
+        const pensionRevSp = parseInt(document.getElementById('pension-sp').value) || 0;
+        const netGainMe    = getNetGain('me');
+        const netGainSp    = getNetGain('sp');
+        const netTaxMe     = getNetTax('me');
+        const netTaxSp     = getNetTax('sp');
+
+        const pensionIncomeMe = calcPensionIncome(pensionRevMe);
+        const pensionIncomeSp = calcPensionIncome(pensionRevSp);
+
+        // ── 売却なし ──
+        const redMeNo   = calcReductionIncome(pensionIncomeMe, 0);
+        const redSpNo   = calcReductionIncome(pensionIncomeSp, 0);
+        const worldNo   = redMeNo + redSpNo;
+        const rateNo    = calcReductionRate(worldNo, 2);
+        const premMeNo  = calcPremium(pensionIncomeMe, 0, rateNo.rate);
+        const premSpNo  = calcPremium(pensionIncomeSp, 0, rateNo.rate);
+        const totalNo   = premMeNo.total + premSpNo.total;
+
+        // ── 売却あり ──
+        const redMeYes  = calcReductionIncome(pensionIncomeMe, netGainMe);
+        const redSpYes  = calcReductionIncome(pensionIncomeSp, netGainSp);
+        const worldYes  = redMeYes + redSpYes;
+        const rateYes   = calcReductionRate(worldYes, 2);
+        const premMeYes = calcPremium(pensionIncomeMe, netGainMe, rateYes.rate);
+        const premSpYes = calcPremium(pensionIncomeSp, netGainSp, rateYes.rate);
+        const totalYes  = premMeYes.total + premSpYes.total;
+
+        const worldDiff = totalYes - totalNo;
+
+        const set = (id, val) => { document.getElementById(id).textContent = val; };
+
+        // 本人
+        set('rc-pensionIncome-me-no',  yen(pensionIncomeMe));
+        set('rc-pensionIncome-me-yes', yen(pensionIncomeMe));
+        set('rc-gain-me-yes',          yen(netGainMe));
+        set('rc-tax-me-yes',           yen(netTaxMe));
+        set('rc-redIncome-me-no',      yen(redMeNo));
+        set('rc-redIncome-me-yes',     yen(redMeYes));
+        set('rc-label-me-no',          rateNo.label);
+        set('rc-label-me-yes',         rateYes.label);
+        set('rc-uniform-me-no',        yen(premMeNo.uniform));
+        set('rc-uniform-me-yes',       yen(premMeYes.uniform));
+        set('rc-income-me-no',         yen(premMeNo.income));
+        set('rc-income-me-yes',        yen(premMeYes.income));
+        set('rc-premium-me-no',        yen(premMeNo.total));
+        set('rc-premium-me-yes',       yen(premMeYes.total));
+
+        // 配偶者
+        set('rc-pensionIncome-sp-no',  yen(pensionIncomeSp));
+        set('rc-pensionIncome-sp-yes', yen(pensionIncomeSp));
+        set('rc-gain-sp-yes',          yen(netGainSp));
+        set('rc-tax-sp-yes',           yen(netTaxSp));
+        set('rc-redIncome-sp-no',      yen(redSpNo));
+        set('rc-redIncome-sp-yes',     yen(redSpYes));
+        set('rc-label-sp-no',          rateNo.label);
+        set('rc-label-sp-yes',         rateYes.label);
+        set('rc-uniform-sp-no',        yen(premSpNo.uniform));
+        set('rc-uniform-sp-yes',       yen(premSpYes.uniform));
+        set('rc-income-sp-no',         yen(premSpNo.income));
+        set('rc-income-sp-yes',        yen(premSpYes.income));
+        set('rc-premium-sp-no',        yen(premSpNo.total));
+        set('rc-premium-sp-yes',       yen(premSpYes.total));
+
+        // 世帯合計
+        set('rc-world-no',        yen(totalNo));
+        set('rc-world-yes',       yen(totalYes));
+        set('rc-world-label-no',  '（' + rateNo.label  + '・世帯合計所得 ' + yen(worldNo)  + '）');
+        set('rc-world-label-yes', '（' + rateYes.label + '・世帯合計所得 ' + yen(worldYes) + '）');
+
+        const diffEl    = document.getElementById('rc-world-diff');
+        const diffSubEl = document.getElementById('rc-world-diff-sub');
+        if (worldDiff > 0) {
+            diffEl.textContent    = '+' + yen(worldDiff);
+            diffSubEl.textContent = '売却により世帯保険料が増加します';
+        } else if (worldDiff < 0) {
+            diffEl.textContent    = yen(worldDiff);
+            diffSubEl.textContent = '売却しても世帯保険料は減少します';
+        } else {
+            diffEl.textContent    = '変化なし';
+            diffSubEl.textContent = '売却しても世帯保険料は変わりません';
+        }
+
+        document.getElementById('result-single').style.display = 'none';
+        document.getElementById('result-couple').style.display = 'block';
+    }
+
+    document.addEventListener('keypress', e => {
+        if (e.key === 'Enter') calculate();
+    });
+</script>
+</body>
+</html>
